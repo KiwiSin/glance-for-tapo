@@ -1,0 +1,35 @@
+# Glance for Tapo — Portainer stack
+#
+# Portainer: Stacks > Add stack > Repository
+#   Repository URL:  https://github.com/KiwiSin/glance-for-tapo
+#   Reference:       refs/heads/main
+#   Compose path:    docker-compose.yml
+# Then add the environment variables listed in .env.example.
+
+services:
+  app:
+    image: ghcr.io/${GH_OWNER:-kiwisin}/glance-for-tapo:${APP_VERSION:-latest}
+    restart: unless-stopped
+    init: true
+    environment:
+      TAPO_ACCESS_KEY: ${TAPO_ACCESS_KEY:?Set TAPO_ACCESS_KEY}
+      TAPO_SIGNING_SECRET: ${TAPO_SIGNING_SECRET:?Set TAPO_SIGNING_SECRET}
+      USER1_NAME: ${USER1_NAME:?Set USER1_NAME}
+      USER1_PASSWORD: ${USER1_PASSWORD:?Set USER1_PASSWORD (12+ characters)}
+      USER2_NAME: ${USER2_NAME:?Set USER2_NAME}
+      USER2_PASSWORD: ${USER2_PASSWORD:?Set USER2_PASSWORD (12+ characters)}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      TZ: ${TZ:-Pacific/Auckland}
+    volumes:
+      - data:/data
+    ports:
+      - "${APP_PORT:-3002}:3002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('https').get({host:'127.0.0.1',port:3002,path:'/auth/health',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  data:

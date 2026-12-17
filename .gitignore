@@ -14,3 +14,4 @@ web/.app-*.tmp
 .wrangler/
 .dev.vars*
 site/wrangler.local.jsonc
+!.env.example

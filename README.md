@@ -4,6 +4,28 @@ Self-host a browser viewer for compatible Tapo cameras with Cloudflare Workers a
 
 **Before you start**, install Node.js 24 and npm. To sign in, you need a camera account and must supply your own authorized TP-Link client credentials. This repository does not include those credentials. This project is independent of TP-Link and uses undocumented services that may change.
 
+## Install with Portainer
+
+Runs on your own Docker host at port `3002`, without a Cloudflare account.
+
+1. **Stacks › Add stack › Repository**
+   - Repository URL: `https://github.com/KiwiSin/glance-for-tapo`
+   - Repository reference: `refs/heads/main`
+   - Compose path: `docker-compose.yml`
+2. If the image is private, add **Registries › GitHub (ghcr.io)** with a token that has `read:packages`.
+3. Add `TAPO_ACCESS_KEY`, `TAPO_SIGNING_SECRET`, `USER1_NAME`, `USER1_PASSWORD`, `USER2_NAME` and `USER2_PASSWORD` as environment variables (see [.env.example](.env.example)).
+4. Deploy, then open `https://<docker-host>:3002/app/`. The certificate is self-signed, so accept the browser warning. Installing as an app needs a trusted certificate, through a reverse proxy.
+
+Behind a reverse proxy, forward to `https://<docker-host>:3002` (not `http`), keep the original `Host` header and turn on WebSocket support.
+
+### Login and port forwarding
+
+The stack has its own login for two users. Sessions last 7 days and end when the container restarts. Sign out at `/auth/logout`. Five wrong passwords from one address block it for 15 minutes.
+
+Forward your router's port to `3002` on the Docker host. With the self-signed certificate a browser cannot tell your server from an impostor, so for internet use a reverse proxy with a real certificate is strongly recommended. To change a password, update the variable and redeploy.
+
+Pushing to `main` builds `ghcr.io/kiwisin/glance-for-tapo:latest`. In Portainer, **Pull and redeploy** to update.
+
 ## Run locally
 
 1. Run `npm ci` from the repository root.

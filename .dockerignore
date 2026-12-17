@@ -1,0 +1,12 @@
+node_modules
+site/dist
+web/app.js
+.git
+.github
+.env
+.env.*
+.dev.vars*
+site/.dev.vars*
+site/.wrangler
+.wrangler
+site/wrangler.local.jsonc
